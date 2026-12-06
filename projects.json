@@ -1,0 +1,29 @@
+[
+  {
+    "title": "Common Ground",
+    "category": "DIGITAL PRODUCT",
+    "year": "2025",
+    "description": "A calmer way for neighbors to share skills, tools, and a little more trust.",
+    "url": "https://example.com",
+    "color": "sage",
+    "symbol": "◌"
+  },
+  {
+    "title": "Soft Signal",
+    "category": "IDENTITY & WEB",
+    "year": "2024",
+    "description": "A warm visual identity and online home for independent radio voices.",
+    "url": "https://example.com",
+    "color": "peach",
+    "symbol": "〰"
+  },
+  {
+    "title": "Daylight Objects",
+    "category": "E-COMMERCE",
+    "year": "2024",
+    "description": "A small, considered storefront for objects made to last a little longer.",
+    "url": "https://example.com",
+    "color": "lilac",
+    "symbol": "✳"
+  }
+]

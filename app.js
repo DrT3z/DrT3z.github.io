@@ -1,0 +1,45 @@
+const APP_SCRIPT_URL = document.currentScript.src;
+
+const SITE_CONFIG = {
+  // Replace these with your GitHub account and repository name.
+  githubUser: 'yourusername',
+  repository: 'yourusername.github.io',
+  projectFile: 'projects.json'
+};
+
+const palette = { sage: 'sage', peach: 'peach', lilac: 'lilac', blue: 'blue' };
+
+function projectCard(project, index) {
+  const color = palette[project.color] || 'sage';
+  const safeUrl = /^https?:\/\//i.test(project.url || '') ? project.url : '#';
+  return `<article class="project-card">
+    <a class="project-visual ${color}" href="${safeUrl}" target="_blank" rel="noopener noreferrer" aria-label="Open ${escapeHtml(project.title)}">
+      <span class="visual-index">0${index + 1} / PROJECT</span><span class="visual-symbol">${escapeHtml(project.symbol || '✳')}</span><span class="visual-open">↗</span>
+    </a>
+    <div class="project-meta"><div><p class="eyebrow">${escapeHtml(project.category || 'PROJECT')} · ${escapeHtml(project.year || '')}</p><h3><a href="${safeUrl}" target="_blank" rel="noopener noreferrer">${escapeHtml(project.title)}</a></h3><p class="project-description">${escapeHtml(project.description || '')}</p></div><span class="card-arrow">↗</span></div>
+  </article>`;
+}
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+}
+
+async function loadProjects() {
+  try {
+    const response = await fetch(new URL('projects.json', APP_SCRIPT_URL));
+    if (!response.ok) throw new Error('Project list unavailable');
+    const projects = await response.json();
+    const featured = document.getElementById('featured-grid');
+    const all = document.getElementById('project-grid');
+    if (featured) featured.innerHTML = projects.slice(0, 2).map(projectCard).join('');
+    if (all) all.innerHTML = projects.length ? projects.map(projectCard).join('') : '<p class="empty">No projects yet. Add your first one in the project list.</p>';
+  } catch (error) {
+    document.querySelectorAll('.project-grid').forEach(grid => { grid.innerHTML = '<p class="empty">Projects could not be loaded. Please try again later.</p>'; });
+  }
+}
+
+const addButton = document.getElementById('add-project');
+if (addButton) {
+  addButton.href = `https://github.com/${encodeURIComponent(SITE_CONFIG.githubUser)}/${encodeURIComponent(SITE_CONFIG.repository)}/edit/main/${encodeURIComponent(SITE_CONFIG.projectFile)}`;
+}
+loadProjects();
