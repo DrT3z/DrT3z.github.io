@@ -25,5 +25,13 @@ main:not(.projects-main) .hero-actions{animation-delay:.34s}
 @media(max-width:760px){main:not(.projects-main) .hero{padding:94px 0 78px}}
 @media(prefers-reduced-motion:reduce){main:not(.projects-main) .hero .eyebrow,main:not(.projects-main) .hero h1,main:not(.projects-main) .hero .intro,main:not(.projects-main) .hero-actions{animation:none}}
 
+/* Keep controls clean without directional arrow glyphs. */
+.nav-arrow,
+.contact-link span,
+.button span,
+.text-link span,
+.visual-open,
+.card-arrow{display:none}
+
 /* Visitor-local time uses the browser's configured time zone; no location is requested. */
 .topbar-actions{display:flex;align-items:center;gap:18px}.local-time{display:flex;flex-direction:column;min-width:112px;text-align:right;font-family:var(--mono);line-height:1.25}.local-time__time{color:var(--ink);font-size:10px;font-weight:500;letter-spacing:.03em}.local-time__zone{margin-top:3px;color:var(--muted);font-size:8px;letter-spacing:.06em;text-transform:uppercase}@media(max-width:760px){.topbar-actions{gap:12px}.local-time{min-width:0}.local-time__zone{display:none}}@media(max-width:420px){.local-time{display:none}}

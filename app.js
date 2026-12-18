@@ -1,4 +1,5 @@
 const APP_SCRIPT_URL = document.currentScript.src;
+const EMAIL_ADDRESS = 'mshiqi29@gmail.com';
 
 const SITE_CONFIG = {
   // Replace these with your GitHub account and repository name.
@@ -94,5 +95,30 @@ const addButton = document.getElementById('add-project');
 if (addButton) {
   addButton.href = `https://github.com/${encodeURIComponent(SITE_CONFIG.githubUser)}/${encodeURIComponent(SITE_CONFIG.repository)}/edit/main/${encodeURIComponent(SITE_CONFIG.projectFile)}`;
 }
+
+document.querySelectorAll('a[href^="mailto:"]').forEach(link => {
+  link.href = '#';
+  link.setAttribute('aria-label', `Copy ${EMAIL_ADDRESS} to clipboard`);
+  link.title = `Copy ${EMAIL_ADDRESS}`;
+  link.addEventListener('click', async event => {
+    event.preventDefault();
+    const originalLabel = link.innerHTML;
+    try {
+      await navigator.clipboard.writeText(EMAIL_ADDRESS);
+    } catch {
+      const input = document.createElement('textarea');
+      input.value = EMAIL_ADDRESS;
+      input.style.position = 'fixed';
+      input.style.opacity = '0';
+      document.body.appendChild(input);
+      input.select();
+      document.execCommand('copy');
+      input.remove();
+    }
+    link.textContent = 'Email copied!';
+    window.setTimeout(() => { link.innerHTML = originalLabel; }, 1800);
+  });
+});
+
 loadProjects();
 startLocalClock();
