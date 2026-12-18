@@ -9,6 +9,31 @@ const SITE_CONFIG = {
 
 const palette = { sage: 'sage', peach: 'peach', lilac: 'lilac', blue: 'blue' };
 
+function startLocalClock() {
+  const time = document.querySelector('.local-time__time');
+  const zone = document.querySelector('.local-time__zone');
+  const greeting = document.getElementById('local-greeting');
+  if (!time || !zone || !('Intl' in window)) return;
+
+  const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const zoneLabel = timeZone ? timeZone.replace(/_/g, ' ').split('/').pop() : 'Local time';
+  const formatter = new Intl.DateTimeFormat(undefined, {
+    hour: 'numeric', minute: '2-digit', timeZoneName: 'short'
+  });
+
+  zone.textContent = zoneLabel;
+  const updateClock = () => {
+    const now = new Date();
+    time.textContent = formatter.format(now);
+    if (greeting) {
+      const hour = Number(new Intl.DateTimeFormat('en-US', { hour: 'numeric', hourCycle: 'h23' }).format(now));
+      greeting.textContent = hour < 12 ? 'Good morning.' : hour < 18 ? 'Good afternoon.' : 'Good evening.';
+    }
+  };
+  updateClock();
+  window.setInterval(updateClock, 1000);
+}
+
 function projectCard(project, index) {
   const color = palette[project.color] || 'sage';
   const safeUrl = /^https?:\/\//i.test(project.url || '') ? project.url : '#';
@@ -18,6 +43,27 @@ function projectCard(project, index) {
     </a>
     <div class="project-meta"><div><p class="eyebrow">${escapeHtml(project.category || 'PROJECT')} · ${escapeHtml(project.year || '')}</p><h3><a href="${safeUrl}" target="_blank" rel="noopener noreferrer">${escapeHtml(project.title)}</a></h3><p class="project-description">${escapeHtml(project.description || '')}</p></div><span class="card-arrow">↗</span></div>
   </article>`;
+}
+
+function revealProjects(container) {
+  const cards = container.querySelectorAll('.project-card');
+  if (!('IntersectionObserver' in window)) {
+    cards.forEach(card => card.classList.add('is-visible'));
+    return;
+  }
+
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add('is-visible');
+      observer.unobserve(entry.target);
+    });
+  }, { threshold: 0.12 });
+
+  cards.forEach((card, index) => {
+    card.style.transitionDelay = `${index * 90}ms`;
+    observer.observe(card);
+  });
 }
 
 function escapeHtml(value) {
@@ -31,8 +77,14 @@ async function loadProjects() {
     const projects = await response.json();
     const featured = document.getElementById('featured-grid');
     const all = document.getElementById('project-grid');
-    if (featured) featured.innerHTML = projects.slice(0, 2).map(projectCard).join('');
-    if (all) all.innerHTML = projects.length ? projects.map(projectCard).join('') : '<p class="empty">No projects yet. Add your first one in the project list.</p>';
+    if (featured) {
+      featured.innerHTML = projects.slice(0, 2).map(projectCard).join('');
+      revealProjects(featured);
+    }
+    if (all) {
+      all.innerHTML = projects.length ? projects.map(projectCard).join('') : '<p class="empty">No projects yet. Add your first one in the project list.</p>';
+      revealProjects(all);
+    }
   } catch (error) {
     document.querySelectorAll('.project-grid').forEach(grid => { grid.innerHTML = '<p class="empty">Projects could not be loaded. Please try again later.</p>'; });
   }
@@ -43,3 +95,4 @@ if (addButton) {
   addButton.href = `https://github.com/${encodeURIComponent(SITE_CONFIG.githubUser)}/${encodeURIComponent(SITE_CONFIG.repository)}/edit/main/${encodeURIComponent(SITE_CONFIG.projectFile)}`;
 }
 loadProjects();
+startLocalClock();
